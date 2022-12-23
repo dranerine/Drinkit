@@ -39,8 +39,39 @@ $app->get('/cocktail/{id}[/]', function (Request $rq, Response $rs, array $args)
 })->setName('DescriCocktail');
 
 
+/**
+ * Page de connexion a un compte
+ */
+$app->get('/connexionCompte[/]', function (Request $rq, Response $rs, array $args) use ($container): Response {
+    $controleur = new ControlerGestionCompte($container);
+    return $controleur->AffichageConnexionCompte($rq, $rs, $args);
+})->setName('Connexion');
+$app->post('/connexionCompte[/]', function (Request $rq, Response $rs, array $args) use ($container): Response {
+    $controleur = new ControlerGestionCompte($container);
+    return $controleur->AffichageConnexionCompte($rq, $rs, $_POST);
+})->setName('Connexion');
+
+
+/**
+ * Page de creation de compte
+ */
+$app->get('/creationCompte[/]', function (Request $rq, Response $rs, array $args) use ($container): Response {
+    $controleur = new ControlerGestionCompte($container);
+    return $controleur->AffichageCreationCompte($rq, $rs, $args);
+})->setName('CreationCompte');
+$app->post('/creationCompte[/]', function (Request $rq, Response $rs, array $args) use ($container): Response {
+    $controleur = new ControlerGestionCompte($container);
+    return $controleur->AffichageCreationCompte($rq, $rs, $_POST);
+})->setName('CreationCompte');
+
+
+
+
+
+
 
 
 
 # On lance l'app
+session_start();
 $app->run();

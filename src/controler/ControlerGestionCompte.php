@@ -1,0 +1,131 @@
+<?php
+
+declare(strict_types=1);
+
+// NAMESPACE
+namespace drinkit\controler;
+
+use Psr\Http\Message\ResponseInterface as Response;
+use Psr\Http\Message\ServerRequestInterface as Request;
+use Slim\Container;
+
+use drinkit\view\VueGestionCompte;
+
+
+class ControlerGestionCompte{
+
+    //Attributs
+    private $container;
+    private $pdo;
+
+    /**
+     * Contructeur
+     * @param Container $container
+     */
+    public function __construct(Container $container)
+    {
+        $this->container = $container;
+
+        //initialisation de la bdd
+        $pathSqlLite = __DIR__.'/../db/drinkIt.db'; // path complet du .db
+        $this->pdo = new \PDO("sqlite:".$pathSqlLite);
+
+    }
+
+
+    /**
+     * @param Request $rq
+     * @param Response $rs
+     * @param array $args
+     * @return Response
+     */
+    public function AffichageConnexionCompte(Request $rq, Response $rs, array $args): Response
+    {
+        $vue = new VueGestionCompte($this->container);
+        if ($rq->isPost() && sizeof($args) == 6) {
+
+        } else {
+            // on est dans un GET
+            $rs->getBody()->write($vue->render(2));
+        }
+
+
+        return $rs;
+    }
+
+    /**
+     * @param Request $rq
+     * @param Response $rs
+     * @param array $args
+     * @return Response
+     */
+    public function AffichageCreationCompte(Request $rq, Response $rs, array $args): Response
+    {
+        $vue = new VueGestionCompte($this->container);
+
+        $sql ='SELECT * FROM User';
+        foreach ($this->pdo->query($sql) as $row){
+            echo "{$row['idUser']}\n";
+        }
+
+        if ($rq->isPost() && sizeof($args) == 6) {
+
+            if ($this->loginValide(filter_var($args['login'], FILTER_SANITIZE_STRING)) == true) {
+
+                //ajout dans la bdd
+                $stmt = $this->pdo->prepare("Insert into User (idUser, nom, prenom, mail, numtel, mdp) Values (?,?,?,?,?,?)");
+                //insertion des donnees en regardant si il n'y a pas d'injection de code
+                $id = filter_var($args['login'], FILTER_SANITIZE_STRING);
+                $stmt->bindParam(1, $id );
+                $nom = filter_var($args['nom'], FILTER_SANITIZE_STRING);
+                $stmt->bindParam(2, $nom);
+                $prenom = filter_var($args['prenom'], FILTER_SANITIZE_STRING);
+                $stmt->bindParam(3, $prenom );
+                $mail= filter_var($args['email'], FILTER_SANITIZE_STRING);
+                $stmt->bindParam(4, $mail);
+                $numtel = str_replace(" ","", filter_var($args['numtel'], FILTER_SANITIZE_NUMBER_INT)); //on enleve les espaces
+                $stmt->bindParam(5, $numtel);
+                $mdp =  password_hash(filter_var($args['psw'], FILTER_SANITIZE_STRING), PASSWORD_DEFAULT);
+                $stmt->bindParam(6, $mdp);
+
+                $stmt->execute();
+
+                session_start();
+                $_SESSION['login'] = $id;
+
+                $rs = $rs->withRedirect($this->container->router->pathFor('ListeCocktail'));
+
+            } else {
+                //login deja dans la bdd
+                echo "login deja dans la bdd";
+            }
+        } else {
+            // on est dans un GET
+            $rs->getBody()->write($vue->render(2));
+        }
+
+        return $rs;
+    }
+
+    /**
+     * Fonction 17
+     * Methode privée qui teste si le login existe ou non
+     * retourne un boolean
+     * @author Lucas Weiss
+     */
+    private function loginValide( string $login) : bool{
+
+        $sql ='SELECT count(idUser) as idUser FROM User where idUser = :id'; // on prend le cocktail correspondant a l'id
+        $stmt = $this->pdo->prepare($sql);
+        $stmt->bindParam(':id',$login);
+        $stmt->execute();
+
+
+        $r = $stmt->fetch(\PDO::FETCH_ASSOC);
+        if ($r['idUser']==0) return true;
+        else return false;
+    }
+
+
+
+}

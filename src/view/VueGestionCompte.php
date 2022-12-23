@@ -1,0 +1,94 @@
+<?php
+declare(strict_types=1);
+
+// NAMESPACE
+namespace drinkit\view;
+
+
+use Slim\Container;
+
+use drinkit\view\VueRender;
+
+class VueGestionCompte{
+    private $container;
+
+    /**
+     * Constructeur
+     * @param Container $c
+     */
+    public function __construct(Container $c)
+    {
+        $this->container = $c;
+    }
+
+    /**
+     * Methode qui affiche le formualire de connection
+     * @return string
+     */
+    private function htmlConnexion(): string
+    {
+
+        
+
+    }
+
+    /**
+     * Methode qui affiche le formulaire de création compte
+     * @return string
+     */
+    private function htmlCreationCompte(): string
+    {
+
+        return <<<END
+<p>Afin de créer un nouveau compte, veuillez remplir ce formulaire.</p>
+    <form action="" method="post">
+        <label for="IdUser">Login</label>
+        <input type="text" name="login" required maxlength="50"><br>
+        
+        <label for="Mdp">Mot de passe</label>
+        <input type="password" name="psw" required maxlength="20"><br>
+        
+         <label for="Email">Email</label>
+        <input type="email" name="email" required maxlength="254"><br>
+        
+         <label for="Nom">Nom</label>
+        <input type="text" name="nom" required maxlength="50" ><br>
+        
+        <label for="Prenom">Prénom</label>
+        <input type="text" name="prenom" required maxlength="50" ><br>
+        
+        
+        <label for="numtel">Numéro de téléphone</label>
+        <input type="tel" name="numtel" required placeholder="0748650212"  pattern="[0-9]{2}[0-9]{2}[0-9]{2}[0-9]{2}[0-9]{2}"><br>   
+        
+         
+        <input type="radio"  required>
+        <label for="condition_gene">J'ai lu et j'accepte les <a href=''> conditions générales d'utilisation </a> et <a href=''>la politique de confidentialité </a></label><br>
+        
+        <button type="submit" class="btn btn-primary">Créer son compte</button>
+    </form>
+END;
+
+    }
+
+
+    public function render(int $selecteur, $arg1 = null): string
+    {
+        $content = "";
+        switch ($selecteur) {
+            case 1:
+            {
+                $content = $this->htmlConnexion();
+                break;
+            }
+            case 2:
+            {
+                $content = $this->htmlCreationCompte();
+                break;
+            }
+
+        }
+        $vue = new VueRender($this->container);
+        return $vue->render($content);
+    }
+}

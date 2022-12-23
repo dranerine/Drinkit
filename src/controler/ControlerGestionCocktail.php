@@ -60,10 +60,7 @@ class ControlerGestionCocktail
     public function AffichageDescrptionC(Request $rq, Response $rs, array $args): Response
     {
 
-        $sql ='SELECT * FROM RecipeIndex';
-        foreach ($this->pdo->query($sql) as $row){
-            //echo "{$row['ingredient_id']} ; {$row['recipe_id']}\n";
-        }
+
 
         $id = intval($args['id']);
 

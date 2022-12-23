@@ -30,6 +30,14 @@ $this->container = $c;
 public function render(String $content) :string{
 
 
+    // on regarde si la personne est connecte
+    $val = isset($_SESSION['login']);
+    if ($val==0) {
+        $connect="Utilisateur connecté";
+    } else {
+        $connect="";
+
+    }
     $pathRacine =  str_replace("index.php/", "", $this->container->router->pathFor('ListeCocktail'))."css\\style.css";
 
     return <<<END
@@ -45,6 +53,10 @@ public function render(String $content) :string{
 
 </head>
 <body>
+$connect
+<a href={$this->container->router->pathFor("Connexion")}><p>Se connecter</p></a>
+<a href={$this->container->router->pathFor("CreationCompte")}><p>Créer un compte</p></a>
+
 
     $content
        
