@@ -42,11 +42,40 @@ class ControlerGestionCompte{
     public function AffichageConnexionCompte(Request $rq, Response $rs, array $args): Response
     {
         $vue = new VueGestionCompte($this->container);
-        if ($rq->isPost() && sizeof($args) == 6) {
+        if ($rq->isPost() && sizeof($args) == 2) {
+            //on teste si le login est valide
+            if ($this->loginValide(filter_var($args['login'], FILTER_SANITIZE_STRING)) == false) {
+                //Login bon
+                $sql ='SELECT mdp FROM User where idUser = :id'; // on cherche le mot de passe correspondant
+                $stmt = $this->pdo->prepare($sql);
+                $stmt->bindParam(':id',$args['login']);
+                $stmt->execute();
 
+                $r = $stmt->fetch(\PDO::FETCH_ASSOC);
+                var_dump($r);
+                var_dump($args['psw']);
+
+                // on regarde si le mot de passe est bon
+                $psw = filter_var($args['psw'], FILTER_SANITIZE_STRING);
+                if(password_verify($psw, $r['mdp'])==true){
+                    //Password bon
+
+                    session_start();
+                    $_SESSION['login'] = $args['login'];
+                    $rs = $rs->withRedirect($this->container->router->pathFor('ListeCocktail'));
+
+                } else {
+                    //Password mauvais
+                    echo'password';
+                }
+            } else {
+                //Login Mauvais
+                echo'login';
+
+            }
         } else {
             // on est dans un GET
-            $rs->getBody()->write($vue->render(2));
+            $rs->getBody()->write($vue->render(1));
         }
 
 

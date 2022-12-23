@@ -22,13 +22,24 @@ class VueGestionCompte{
     }
 
     /**
-     * Methode qui affiche le formualire de connection
+     * Methode qui affiche le formulaire de connection
      * @return string
      */
     private function htmlConnexion(): string
     {
 
+        return <<<END
+<p>Afin de se connecter, veuillez remplir ce formulaire.</p>
+    <form action="" method="post">
+        <label for="IdUser">Login</label>
+        <input type="text" name="login" required maxlength="50"><br>
         
+        <label for="Mdp">Mot de passe</label>
+        <input type="password" name="psw" required maxlength="20"><br>
+        
+        <button type="submit" class="btn btn-primary">Se connecter</button>
+    </form>
+END;
 
     }
 
