@@ -1,0 +1,50 @@
+<?php
+declare(strict_types=1);
+
+// NAMESPACE
+namespace drinkit\view;
+
+// IMPORTS
+use Slim\Container;
+
+/**
+* Classe VueRender
+*
+*/
+class VueRender
+{
+
+private $container;
+
+public function __construct(Container $c)
+{
+$this->container = $c;
+}
+
+
+/**
+* Fonction qui retourne l'affichage général du site web
+* @param $content Container
+* @return string String: texte html, contenu global de chaque page
+*/
+public function render(String $content) :string{
+return <<<END
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, shrink-to-fit=no">
+    <title>Drinkit</title>
+   
+
+</head>
+<body>
+
+    $content
+       
+</body>
+</html>
+END;
+}
+
+}
