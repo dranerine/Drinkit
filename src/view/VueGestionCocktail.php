@@ -24,7 +24,7 @@ class VueGestionCocktail
     private function htmlListeCocktail($listeC): string
     {
 
-        $res=" ";
+        $res=" <div class='box'>";
         foreach ( $listeC as $row){
             //titre du fichier
             $titleImg= str_replace(" ", "_", $row['title']); //on enlve les espaces
@@ -45,15 +45,17 @@ class VueGestionCocktail
 
 
             $res.= <<<END
-      <p>{$row['title']}</p>
-      <br>
-       <img src=$pathfichier width="120px" height="120px">      
-      
-      <br>
+        <div>
+                <p>{$row['title']}</p>
+              <br>
+               <img src=$pathfichier width="120px" height="120px"> 
+        </div>
+
 END;
 
         }
 
+        $res.="</div>";// ajout fin de div pour box
         return $res;
     }
 
