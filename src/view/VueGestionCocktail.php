@@ -45,7 +45,7 @@ class VueGestionCocktail
 
 
             $res.= <<<END
-      {$row['title']}
+      <p>{$row['title']}</p>
       <br>
        <img src=$pathfichier width="120px" height="120px">      
       
