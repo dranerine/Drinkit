@@ -52,8 +52,6 @@ class ControlerGestionCompte{
                 $stmt->execute();
 
                 $r = $stmt->fetch(\PDO::FETCH_ASSOC);
-                var_dump($r);
-                var_dump($args['psw']);
 
                 // on regarde si le mot de passe est bon
                 $psw = filter_var($args['psw'], FILTER_SANITIZE_STRING);
@@ -65,12 +63,13 @@ class ControlerGestionCompte{
                     $rs = $rs->withRedirect($this->container->router->pathFor('ListeCocktail'));
 
                 } else {
-                    //Password mauvais
-                    echo'password';
+                    //Password mauvais on reaffiche le formulaire avec disant mauvais mdp
+                    $rs->getBody()->write($vue->render(1, "Mot de passe mauvais veuillez réessayer"));
+
                 }
             } else {
-                //Login Mauvais
-                echo'login';
+                //Login Mauvais on reaffiche le formulaire avec disant mauvais login
+                $rs->getBody()->write($vue->render(1, "Login mauvais veuillez réessayer"));
 
             }
         } else {
@@ -125,8 +124,8 @@ class ControlerGestionCompte{
                 $rs = $rs->withRedirect($this->container->router->pathFor('ListeCocktail'));
 
             } else {
-                //login deja dans la bdd
-                echo "login deja dans la bdd";
+                //Login deja dans la bdd, on affiche un message disant qu'il existe deja
+                $rs->getBody()->write($vue->render(2, "Login déjà présent présent dans la base de données"));
             }
         } else {
             // on est dans un GET

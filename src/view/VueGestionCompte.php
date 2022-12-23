@@ -25,12 +25,13 @@ class VueGestionCompte{
      * Methode qui affiche le formulaire de connection
      * @return string
      */
-    private function htmlConnexion(): string
+    private function htmlConnexion($arg = null): string
     {
 
         return <<<END
 <p>Afin de se connecter, veuillez remplir ce formulaire.</p>
     <form action="" method="post">
+    <strong>$arg</strong><br>
         <label for="IdUser">Login</label>
         <input type="text" name="login" required maxlength="50"><br>
         
@@ -47,12 +48,11 @@ END;
      * Methode qui affiche le formulaire de création compte
      * @return string
      */
-    private function htmlCreationCompte(): string
+    private function htmlCreationCompte($arg = null): string
     {
-
         return <<<END
 <p>Afin de créer un nouveau compte, veuillez remplir ce formulaire.</p>
-    <form action="" method="post">
+    <form action="" method="post">  <br><strong>$arg</strong><br>
         <label for="IdUser">Login</label>
         <input type="text" name="login" required maxlength="50"><br>
         
@@ -89,12 +89,12 @@ END;
         switch ($selecteur) {
             case 1:
             {
-                $content = $this->htmlConnexion();
+                $content = $this->htmlConnexion($arg1);
                 break;
             }
             case 2:
             {
-                $content = $this->htmlCreationCompte();
+                $content = $this->htmlCreationCompte($arg1);
                 break;
             }
 
