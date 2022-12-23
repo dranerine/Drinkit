@@ -15,37 +15,30 @@ class VueGestionCocktail
 
     private $container;
 
-
+    /**
+     * Constructeur
+     * @param Container $c
+     */
     public function __construct(Container $c)
     {
         $this->container = $c;
     }
 
+    /**
+     * Methode qui permet d'avoir l'ensemble de la liste des cocktail qui sont dans la base de donnees
+     * @param $listeC
+     * @return string
+     */
     private function htmlListeCocktail($listeC): string
     {
 
         $res=" <div class='box'>";
         foreach ( $listeC as $row){
-            //titre du fichier
-            $titleImg= str_replace(" ", "_", $row['title']); //on enlve les espaces
-            $titleImg= str_replace("ï", "i", $titleImg); //on enlve les ï
-            $titleImg= str_replace("'", "", $titleImg); //on enlve les '
-            $titleImg= str_replace("ñ", "n", $titleImg); //on enlve les ñ
-
-            //on regarde si le fichier existe
-            if(!file_exists(__DIR__."/../../Photos/".$titleImg.".jpg")){
-                //existe pas on lui met une image par defauts
-                $pathfichier="{$this->container->router->pathFor('ListeCocktail')}Photos\\no_photo.png";
-            } else {
-                //existe on lui met l'image correspondante
-                $pathfichier = "{$this->container->router->pathFor('ListeCocktail')}Photos\\".$titleImg.".jpg";
-
-            }
-
-
+            //pour avoir le path de l'image on utilise la methode avoirPathImg
+            $pathfichier= $this->avoirPathImg($row['title']);
 
             $res.= <<<END
-        <div>
+        <div onclick="location.href='{$this->container->router->pathFor('DescriCocktail', ['id' => $row['id']])}'">
                 <p>{$row['title']}</p>
               <br>
                <img src=$pathfichier width="120px" height="120px"> 
@@ -59,6 +52,87 @@ END;
         return $res;
     }
 
+    /**
+     * Methode qui permet d'afficher la description d'un cocktail donne en parametre
+     * @param $cocktail
+     * @return string
+     */
+    private function htmlDescriptionCocktail($cocktail): string
+    {
+        //conversion de binaire en string
+        $binaries = explode(' ', $cocktail['composition']);
+        $composition = null;
+        foreach ($binaries as $binary) {
+            $composition .= pack('H*', dechex(bindec($binary)));
+        }
+
+        //conversion de binaire en string
+        $binaries2 = explode(' ', $cocktail['preparation']);
+
+        $preparation = null;
+        foreach ($binaries2 as $binary) {
+            $preparation .= pack('H*', dechex(bindec($binary)));
+        }
+
+
+
+        //liste des aliments
+        $indexAlim="<ul>";
+        foreach ($cocktail['indexA'] as $aliments){
+
+            $indexAlim.="<li>".$aliments['name']."</li>";
+        }
+        $indexAlim.="</ul>";
+
+
+        //pour avoir le path de l'image on utilise la methode avoirPathImg
+        $pathfichier= $this->avoirPathImg($cocktail['title']);
+
+
+        $res= <<<END
+        <div>
+                <h3>{$cocktail['title']}</h3>
+                 
+                 <strong>$composition<br></strong>
+              
+                 <p>$preparation</p>
+                 <ul>
+                 $indexAlim
+                </ul>
+              <br>
+               <img src=$pathfichier width="120px" height="120px"> 
+        </div>
+END;
+
+        return $res;
+    }
+
+    /**
+     * Methode qui permet d'avoir le path complet pour une image
+     * @param string $titre
+     * @return string
+     */
+    private function avoirPathImg(string $titre){
+        //titre du fichier
+        $titleImg= str_replace(" ", "_", $titre); //on enlve les espaces
+        $titleImg= str_replace("ï", "i", $titleImg); //on enlve les ï
+        $titleImg= str_replace("'", "", $titleImg); //on enlve les '
+        $titleImg= str_replace("ñ", "n", $titleImg); //on enlve les ñ
+
+        //on regarde si le fichier existe
+        if(!file_exists(__DIR__."/../../Photos/".$titleImg.".jpg")){
+            //existe pas on lui met une image par defauts
+            $path= str_replace("index.php/", "", $this->container->router->pathFor('ListeCocktail'));
+            $pathfichier=$path."Photos\\no_photo.png";
+        } else {
+            //existe on lui met l'image correspondante
+            $path= str_replace("index.php/", "", $this->container->router->pathFor('ListeCocktail'));
+            $pathfichier = $path."Photos\\".$titleImg.".jpg";
+
+        }
+        return $pathfichier;
+    }
+
 
     public function render(int $selecteur, $arg1 = null): string
     {
@@ -67,6 +141,11 @@ END;
             case 1:
             {
                 $content = $this->htmlListeCocktail($arg1);
+                break;
+            }
+            case 2:
+            {
+                $content = $this->htmlDescriptionCocktail($arg1);
                 break;
             }
 

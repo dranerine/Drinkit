@@ -22,11 +22,23 @@ $config = ['settings' => ['displayErrorDetails' => true]];
 $container = new Container($config);
 $app = new App($container);
 
-
+/**
+ * Page d'accueil avec l''ensemble des cocktail
+ */
 $app->get('/', function (Request $rq, Response $rs, array $args) use ($container): Response {
     $controleur = new ControlerGestionCocktail($container);
     return $controleur->AffichageListeC($rq, $rs, $args);
 })->setName('ListeCocktail');
+
+/**
+ * Page de description d'un produit
+ */
+$app->get('/cocktail/{id}[/]', function (Request $rq, Response $rs, array $args) use ($container): Response {
+    $controleur = new ControlerGestionCocktail($container);
+    return $controleur->AffichageDescrptionC($rq, $rs, $args);
+})->setName('DescriCocktail');
+
+
 
 
 

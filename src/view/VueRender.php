@@ -28,7 +28,11 @@ $this->container = $c;
 * @return string String: texte html, contenu global de chaque page
 */
 public function render(String $content) :string{
-return <<<END
+
+
+    $pathRacine =  str_replace("index.php/", "", $this->container->router->pathFor('ListeCocktail'))."css\\style.css";
+
+    return <<<END
 <!DOCTYPE html>
 <html lang="fr">
 <head>
@@ -36,7 +40,7 @@ return <<<END
     <meta name="viewport" content="width=device-width, initial-scale=1.0, shrink-to-fit=no">
     <title>Drinkit</title>
     
-    <link rel="stylesheet" href="{$this->container->router->pathFor("ListeCocktail")}css/style.css">
+    <link rel="stylesheet" href=$pathRacine>
    
 
 </head>
