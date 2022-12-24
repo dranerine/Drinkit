@@ -45,7 +45,8 @@ public function render(String $content) :string{
 END;
 
     }
-    $pathRacine =  str_replace("index.php/", "", $this->container->router->pathFor('ListeCocktail'))."css\\style.css";
+    $pathRacineCss =  str_replace("index.php/", "", $this->container->router->pathFor('ListeCocktail'))."css\\style.css";
+    $pathRacineJs =  str_replace("index.php/", "", $this->container->router->pathFor('ListeCocktail'))."js\\index.js";
 
     return <<<END
 <!DOCTYPE html>
@@ -55,7 +56,9 @@ END;
     <meta name="viewport" content="width=device-width, initial-scale=1.0, shrink-to-fit=no">
     <title>Drinkit</title>
     
-    <link rel="stylesheet" href=$pathRacine>
+    <link rel="stylesheet" href=$pathRacineCss>
+     <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.6.1/jquery.min.js"></script>
+    <script src="$pathRacineJs"></script>
    
 
 </head>

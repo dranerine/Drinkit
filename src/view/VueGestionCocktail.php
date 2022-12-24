@@ -32,7 +32,15 @@ class VueGestionCocktail
     private function htmlListeCocktail($listeC): string
     {
 
-        $res=" <div class='box'>";
+        $res=<<<END
+<form id="auto-suggest" action="#" method="post">
+<input type="text" class="search" name="search" value="Rechercher..." onfocus="if(this.value=='Rechercher...')this.value=''" onblur="if(this.value=='')this.value='Rechercher...'" autocomplete="off"/>
+    <ul class="suggestions">
+    
+    </ul>
+</form>       
+<div class='box'>
+END;
         foreach ( $listeC as $row){
             //pour avoir le path de l'image on utilise la methode avoirPathImg
             $pathfichier= $this->avoirPathImg($row['title']);

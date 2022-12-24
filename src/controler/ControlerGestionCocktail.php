@@ -102,4 +102,32 @@ class ControlerGestionCocktail
         $rs->getBody()->write($vue->render(2, $result ));
         return $rs;
     }
+
+
+    /**
+     * Liste de tout les aliments et de tous les cocktail
+     * @param Request $rq
+     * @param Response $rs
+     * @param array $args
+     * @return Response
+     */
+    public function ListeCocktailAliment(Request $rq, Response $rs, array $args)
+    {
+
+        $sql ='SELECT title FROM Recipe'; //on select l'ensemble des cocktail
+        $stmt= $this->pdo->prepare($sql);
+        $stmt->execute();
+        $r = $stmt->fetchAll(\PDO::FETCH_ASSOC);
+
+        $sql ='SELECT name as title FROM Ingredient'; //on select l'ensemble des Ingredients
+        $stmt= $this->pdo->prepare($sql);
+        $stmt->execute();
+        $re = $stmt->fetchAll(\PDO::FETCH_ASSOC);
+
+        //combine les 2 resutlat dan un taleau
+        $tab= array_merge($r, $re);
+        $rs = $rs->withHeader("Content-Type", "application/json");
+        $rs->getBody()->write(json_encode($tab));
+        return $rs;
+    }
 }

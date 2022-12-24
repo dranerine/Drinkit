@@ -95,6 +95,15 @@ $app->get('/suppressionCompte[/]', function (Request $rq, Response $rs, array $a
 })->setName('suppressionCompte');
 
 
+/**
+ * Liste des aliments et des cocktail
+ */
+$app->get('/ListeTout[/]', function (Request $rq, Response $rs, array $args) use ($container): Response {
+    $controleur = new ControlerGestionCocktail($container);
+    return $controleur->ListeCocktailAliment($rq, $rs, $args);
+})->setName('CocktailAliment');
+
+
 
 # On lance l'app
 session_start();
