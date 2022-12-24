@@ -39,6 +39,8 @@ public function render(String $content) :string{
         //ajout des lien fait pour les utilisateurs connectes
         $compte= <<<END
 <a href={$this->container->router->pathFor("deconnexion")}><p>Se déconnecter</p></a>
+<a href={$this->container->router->pathFor("modifCompte")}><p>Paramètre compte</p></a>
+
 
 END;
 

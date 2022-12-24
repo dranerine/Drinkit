@@ -73,6 +73,17 @@ $app->get('/deconnexion[/]', function (Request $rq, Response $rs, array $args) u
 })->setName('deconnexion');
 
 
+/**
+ * Page de modification des information d'un compte
+ */
+$app->get('/modifCompte[/]', function (Request $rq, Response $rs, array $args) use ($container): Response {
+    $controleur = new ControlerGestionCompte($container);
+    return $controleur->AffichageModifCompte($rq, $rs, $args);
+})->setName('modifCompte');
+$app->post('/modifCompte[/]', function (Request $rq, Response $rs, array $args) use ($container): Response {
+    $controleur = new ControlerGestionCompte($container);
+    return $controleur->AffichageModifCompte($rq, $rs, $_POST);
+})->setName('modifCompte');
 
 
 

@@ -83,6 +83,42 @@ END;
     }
 
 
+    /**
+     * Methode qui affiche le formulaire de création compte
+     * @return string
+     */
+    private function htmlModifCompte($arg): string
+    {
+        var_dump($arg);
+        return <<<END
+<p>Afin de modifier les informations du compte, veuillez remplir ce formulaire.</p>
+    <form action="" method="post"> 
+        <label for="IdUser">Login</label>
+        <input type="text" name="login" value="{$arg['idUser']}" required maxlength="50"><br>
+        
+        <label for="Mdp">Nouveau mot de passe</label>
+        <input type="text" name="psw" maxlength="20"><br>
+        
+         <label for="Email">Email</label>
+        <input type="email" name="email" value="{$arg['mail']}" required maxlength="254"><br>
+        
+         <label for="Nom">Nom</label>
+        <input type="text" name="nom" value="{$arg['nom']}" required maxlength="50" ><br>
+        
+        <label for="Prenom">Prénom</label>
+        <input type="text" name="prenom" value="{$arg['prenom']}" required maxlength="50" ><br>
+        
+        
+        <label for="numtel">Numéro de téléphone</label>
+        <input type="tel" name="numtel" value="{$arg['numtel']}" required placeholder="0748650212"  pattern="[0-9]{2}[0-9]{2}[0-9]{2}[0-9]{2}[0-9]{2}"><br>   
+        
+        <button type="submit" name="ancienpsw" value="{$arg['mdp']}" class="btn btn-primary">Modifier information</button>
+    </form>
+END;
+
+    }
+
+
     public function render(int $selecteur, $arg1 = null): string
     {
         $content = "";
@@ -95,6 +131,11 @@ END;
             case 2:
             {
                 $content = $this->htmlCreationCompte($arg1);
+                break;
+            }
+            case 3:
+            {
+                $content = $this->htmlModifCompte($arg1);
                 break;
             }
 

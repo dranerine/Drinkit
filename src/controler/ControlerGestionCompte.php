@@ -167,5 +167,84 @@ class ControlerGestionCompte{
     }
 
 
+    /**
+     * Methode qui permet d'affiche le formulaire de creation en get et en post de l'inserer dans la base
+     * @param Request $rq
+     * @param Response $rs
+     * @param array $args
+     * @return Response
+     */
+    public function AffichageModifCompte(Request $rq, Response $rs, array $args): Response
+    {
+        //on regarde si la personne est connectee
+        $val = isset($_SESSION['login']);
+        if ($val==1) { //elle est connectee
+            $vue = new VueGestionCompte($this->container);
+
+            //si c'est un post et qu'il y a 6 arguments
+            if ($rq->isPost() && sizeof($args) == 7) {
+                //teste du login pour voir si il est bon
+                if ($this->loginValide(filter_var($args['login'], FILTER_SANITIZE_STRING)) == true) {
+                    var_dump($args);
+
+                    $sql = "Update User Set idUser = :idUser, nom = :nom, prenom = :prenom, mail= :mail, numtel = :numtel, mdp= :mdp where idUser = :id";
+                    //maj dans la bdd
+                    $stmt = $this->pdo->prepare($sql);
+                    //insertion des donnees en regardant si il n'y a pas d'injection de code
+                    $stmt->bindParam('id', $_SESSION['login'] );
+
+                    $id = filter_var($args['login'], FILTER_SANITIZE_STRING);
+                    $stmt->bindParam('idUser', $id );
+                    $nom = filter_var($args['nom'], FILTER_SANITIZE_STRING);
+                    $stmt->bindParam('nom', $nom);
+                    $prenom = filter_var($args['prenom'], FILTER_SANITIZE_STRING);
+                    $stmt->bindParam('prenom', $prenom );
+                    $mail= filter_var($args['email'], FILTER_SANITIZE_STRING);
+                    $stmt->bindParam('mail', $mail);
+                    $numtel = str_replace(" ","", filter_var($args['numtel'], FILTER_SANITIZE_NUMBER_INT)); //on enleve les espaces
+                    $stmt->bindParam('numtel', $numtel);
+                    if($args['psw']== ""){
+9                        //n'a pas remplit le formulaire du nouveau mdp
+                        $stmt->bindParam('mdp', $args['ancienpsw']);
+                    } else { //formulaire nouv mdp remplit
+                        $mdp =  password_hash(filter_var($args['psw'], FILTER_SANITIZE_STRING), PASSWORD_DEFAULT);
+                        $stmt->bindParam('mdp', $mdp);
+                    }
+
+
+                    $stmt->execute();
+
+                    //redirection vers l'accueil
+                    $rs = $rs->withRedirect($this->container->router->pathFor('ListeCocktail'));
+
+                } else {
+                    //Login deja dans la bdd, on affiche un message disant qu'il existe deja
+                    $rs->getBody()->write($vue->render(3, "Login déjà présent présent dans la base de données"));
+                }
+            } else {
+                // on est dans un GET
+
+                //select pour avoir les info du compte
+                $sql ='SELECT * FROM User where idUser = :id'; // on prend le cocktail correspondant a l'id
+                $stmt = $this->pdo->prepare($sql);
+                $stmt->bindParam(':id',$_SESSION['login']);
+                $stmt->execute();
+                $r = $stmt->fetch(\PDO::FETCH_ASSOC);
+
+
+                $rs->getBody()->write($vue->render(3, $r ));
+            }
+
+        } else {
+            //elle n'est pas connectee redirection
+            $rs = $rs->withRedirect($this->container->router->pathFor('ListeCocktail'));
+
+        }
+
+
+        return $rs;
+    }
+
+
 
 }
