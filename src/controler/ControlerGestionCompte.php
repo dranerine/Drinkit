@@ -204,7 +204,7 @@ class ControlerGestionCompte{
                     $numtel = str_replace(" ","", filter_var($args['numtel'], FILTER_SANITIZE_NUMBER_INT)); //on enleve les espaces
                     $stmt->bindParam('numtel', $numtel);
                     if($args['psw']== ""){
-9                        //n'a pas remplit le formulaire du nouveau mdp
+                        //n'a pas remplit le formulaire du nouveau mdp
                         $stmt->bindParam('mdp', $args['ancienpsw']);
                     } else { //formulaire nouv mdp remplit
                         $mdp =  password_hash(filter_var($args['psw'], FILTER_SANITIZE_STRING), PASSWORD_DEFAULT);
