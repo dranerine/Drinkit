@@ -82,6 +82,7 @@ class ControlerGestionCompte{
     }
 
     /**
+     * Methode qui permet d'affiche le formulaire de creation en get et en post de l'inserer dans la base
      * @param Request $rq
      * @param Response $rs
      * @param array $args
@@ -91,13 +92,9 @@ class ControlerGestionCompte{
     {
         $vue = new VueGestionCompte($this->container);
 
-        $sql ='SELECT * FROM User';
-        foreach ($this->pdo->query($sql) as $row){
-            echo "{$row['idUser']}\n";
-        }
-
+        //si c'est un post et qu'il y a 6 arguments
         if ($rq->isPost() && sizeof($args) == 6) {
-
+            //teste du login pour voir si il est bon
             if ($this->loginValide(filter_var($args['login'], FILTER_SANITIZE_STRING)) == true) {
 
                 //ajout dans la bdd
@@ -118,9 +115,10 @@ class ControlerGestionCompte{
 
                 $stmt->execute();
 
+                //on ouvre une session
                 session_start();
                 $_SESSION['login'] = $id;
-
+                //redirection vers l'accueil
                 $rs = $rs->withRedirect($this->container->router->pathFor('ListeCocktail'));
 
             } else {
@@ -135,11 +133,25 @@ class ControlerGestionCompte{
         return $rs;
     }
 
+
+    /**
+     * @param Request $rq
+     * @param Response $rs
+     * @param array $args
+     * @return Response
+     */
+    public function deconnexionCompte(Request $rq, Response $rs, array $args): Response
+    {
+        //on detruit la session
+        session_destroy();
+        $rs = $rs->withRedirect($this->container->router->pathFor('ListeCocktail'));
+        return $rs;
+    }
+
     /**
      * Fonction 17
      * Methode privée qui teste si le login existe ou non
      * retourne un boolean
-     * @author Lucas Weiss
      */
     private function loginValide( string $login) : bool{
 

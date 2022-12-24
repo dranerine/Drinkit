@@ -64,6 +64,13 @@ $app->post('/creationCompte[/]', function (Request $rq, Response $rs, array $arg
     return $controleur->AffichageCreationCompte($rq, $rs, $_POST);
 })->setName('CreationCompte');
 
+/**
+ * Deconnexion d'un compte
+ */
+$app->get('/deconnexion[/]', function (Request $rq, Response $rs, array $args) use ($container): Response {
+    $controleur = new ControlerGestionCompte($container);
+    return $controleur->deconnexionCompte($rq, $rs, $args);
+})->setName('deconnexion');
 
 
 
