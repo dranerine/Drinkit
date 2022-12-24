@@ -135,6 +135,7 @@ class ControlerGestionCompte{
 
 
     /**
+     * Methode qui deconnecte l'utilisateur
      * @param Request $rq
      * @param Response $rs
      * @param array $args
@@ -225,7 +226,7 @@ class ControlerGestionCompte{
                 // on est dans un GET
 
                 //select pour avoir les info du compte
-                $sql ='SELECT * FROM User where idUser = :id'; // on prend le cocktail correspondant a l'id
+                $sql ='SELECT * FROM User where idUser = :id';
                 $stmt = $this->pdo->prepare($sql);
                 $stmt->bindParam(':id',$_SESSION['login']);
                 $stmt->execute();
@@ -242,6 +243,27 @@ class ControlerGestionCompte{
         }
 
 
+        return $rs;
+    }
+
+    /**
+     * Methode qui supprime l'utilisateur
+     * @param Request $rq
+     * @param Response $rs
+     * @param array $args
+     * @return Response
+     */
+    public function suppressionCompte(Request $rq, Response $rs, array $args): Response
+    {
+        //on supprime le tuple
+        $sql ='Delete FROM User where idUser = :id';
+        $stmt = $this->pdo->prepare($sql);
+        $stmt->bindParam(':id',$_SESSION['login']);
+        $stmt->execute();
+
+        //on detruit la session
+        session_destroy();
+        $rs = $rs->withRedirect($this->container->router->pathFor('ListeCocktail'));
         return $rs;
     }
 

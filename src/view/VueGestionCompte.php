@@ -89,7 +89,6 @@ END;
      */
     private function htmlModifCompte($arg): string
     {
-        var_dump($arg);
         return <<<END
 <p>Afin de modifier les informations du compte, veuillez remplir ce formulaire.</p>
     <form action="" method="post"> 
@@ -114,6 +113,9 @@ END;
         
         <button type="submit" name="ancienpsw" value="{$arg['mdp']}" class="btn btn-primary">Modifier information</button>
     </form>
+    <br><br>
+<a href={$this->container->router->pathFor("suppressionCompte")}><p>Supprimer le compte</p></a>
+
 END;
 
     }

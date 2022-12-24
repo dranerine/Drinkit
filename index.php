@@ -86,7 +86,13 @@ $app->post('/modifCompte[/]', function (Request $rq, Response $rs, array $args) 
 })->setName('modifCompte');
 
 
-
+/**
+ * Suppression d'un compte
+ */
+$app->get('/suppressionCompte[/]', function (Request $rq, Response $rs, array $args) use ($container): Response {
+    $controleur = new ControlerGestionCompte($container);
+    return $controleur->suppressionCompte($rq, $rs, $args);
+})->setName('suppressionCompte');
 
 
 
