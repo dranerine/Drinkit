@@ -30,6 +30,11 @@ $app->get('/', function (Request $rq, Response $rs, array $args) use ($container
     return $controleur->AffichageListeC($rq, $rs, $args);
 })->setName('ListeCocktail');
 
+$app->post('/', function (Request $rq, Response $rs, array $args) use ($container): Response {
+    $controleur = new ControlerGestionCocktail($container);
+    return $controleur->AffichageListeC($rq, $rs, $_POST);
+})->setName('ListeCocktail');
+
 /**
  * Page de description d'un produit
  */

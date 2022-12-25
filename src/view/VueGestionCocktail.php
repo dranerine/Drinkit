@@ -32,8 +32,8 @@ class VueGestionCocktail
     private function htmlListeCocktail($listeC): string
     {
 
-        $res=<<<END
-<form id="auto-suggest" action="#" method="post">
+        $res = <<<END
+<form id="auto-suggest" action="{$this->container->router->pathFor('ListeCocktail')}" method="post">
 <input type="text" class="search" name="search" value="Rechercher..." onfocus="if(this.value=='Rechercher...')this.value=''" onblur="if(this.value=='')this.value='Rechercher...'" autocomplete="off"/>
     <ul class="suggestions">
     
@@ -41,11 +41,11 @@ class VueGestionCocktail
 </form>       
 <div class='box'>
 END;
-        foreach ( $listeC as $row){
+        foreach ($listeC as $row) {
             //pour avoir le path de l'image on utilise la methode avoirPathImg
-            $pathfichier= $this->avoirPathImg($row['title']);
+            $pathfichier = $this->avoirPathImg($row['title']);
 
-            $res.= <<<END
+            $res .= <<<END
         <div onclick="location.href='{$this->container->router->pathFor('DescriCocktail', ['id' => $row['id']])}'">
                 <p>{$row['title']}</p>
               <br>
@@ -56,7 +56,7 @@ END;
 
         }
 
-        $res.="</div>";// ajout fin de div pour box
+        $res .= "</div>";// ajout fin de div pour box
         return $res;
     }
 
@@ -83,21 +83,20 @@ END;
         }
 
 
-
         //liste des aliments
-        $indexAlim="<ul>";
-        foreach ($cocktail['indexA'] as $aliments){
+        $indexAlim = "<ul>";
+        foreach ($cocktail['indexA'] as $aliments) {
 
-            $indexAlim.="<li>".$aliments['name']."</li>";
+            $indexAlim .= "<li>" . $aliments['name'] . "</li>";
         }
-        $indexAlim.="</ul>";
+        $indexAlim .= "</ul>";
 
 
         //pour avoir le path de l'image on utilise la methode avoirPathImg
-        $pathfichier= $this->avoirPathImg($cocktail['title']);
+        $pathfichier = $this->avoirPathImg($cocktail['title']);
 
 
-        $res= <<<END
+        $res = <<<END
         <div>
                 <h3>{$cocktail['title']}</h3>
                  
@@ -120,22 +119,23 @@ END;
      * @param string $titre
      * @return string
      */
-    private function avoirPathImg(string $titre){
+    private function avoirPathImg(string $titre)
+    {
         //titre du fichier
-        $titleImg= str_replace(" ", "_", $titre); //on enlve les espaces
-        $titleImg= str_replace("ï", "i", $titleImg); //on enlve les ï
-        $titleImg= str_replace("'", "", $titleImg); //on enlve les '
-        $titleImg= str_replace("ñ", "n", $titleImg); //on enlve les ñ
+        $titleImg = str_replace(" ", "_", $titre); //on enlve les espaces
+        $titleImg = str_replace("ï", "i", $titleImg); //on enlve les ï
+        $titleImg = str_replace("'", "", $titleImg); //on enlve les '
+        $titleImg = str_replace("ñ", "n", $titleImg); //on enlve les ñ
 
         //on regarde si le fichier existe
-        if(!file_exists(__DIR__."/../../Photos/".$titleImg.".jpg")){
+        if (!file_exists(__DIR__ . "/../../Photos/" . $titleImg . ".jpg")) {
             //existe pas on lui met une image par defauts
-            $path= str_replace("index.php/", "", $this->container->router->pathFor('ListeCocktail'));
-            $pathfichier=$path."Photos\\no_photo.png";
+            $path = str_replace("index.php/", "", $this->container->router->pathFor('ListeCocktail'));
+            $pathfichier = $path . "Photos\\no_photo.png";
         } else {
             //existe on lui met l'image correspondante
-            $path= str_replace("index.php/", "", $this->container->router->pathFor('ListeCocktail'));
-            $pathfichier = $path."Photos\\".$titleImg.".jpg";
+            $path = str_replace("index.php/", "", $this->container->router->pathFor('ListeCocktail'));
+            $pathfichier = $path . "Photos\\" . $titleImg . ".jpg";
 
         }
         return $pathfichier;
