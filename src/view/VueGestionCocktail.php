@@ -29,9 +29,40 @@ class VueGestionCocktail
      * @param $listeC
      * @return string
      */
-    private function htmlListeCocktail($listeC): string
+    private function htmlListeCocktail($listeC, $arbo= null, $parent= null): string
     {
 
+
+        $arborenscence="";
+        if($arbo==null && $parent==null){ //si ils sont null la personne fait une recherche avec la barre
+
+        } else {
+
+            $affichArbo=""; //string qui affiche les parents de l'arborescence
+            $parentMemoire=""; //string qui ira dans le passages de variable
+            foreach ($parent as $row){
+                $affichArbo.=<<<END
+<a href="{$this->container->router->pathFor("ListeCocktail")}?arbo=$parentMemoire$row">$row</a> > 
+END;
+                $parentMemoire.="$row;";
+            }
+
+            $arborenscence.=<<<END
+                <p>$affichArbo </p>
+                <ul style="list-style-type: '>'";>
+               END;
+            foreach ($arbo as $row){
+                $arborenscence.=<<<END
+                <li>  <a href="{$this->container->router->pathFor("ListeCocktail")}?arbo=$parentMemoire${row['name']}">${row['name']}</a></li>
+            END;
+
+            }
+            $arborenscence.="</ul>";
+        }
+
+
+
+        //form pour la barre de recherche
         $res = <<<END
 <form id="auto-suggest" action="{$this->container->router->pathFor('ListeCocktail')}" method="post">
 <input type="text" class="search" name="search" value="Rechercher..." onfocus="if(this.value=='Rechercher...')this.value=''" onblur="if(this.value=='')this.value='Rechercher...'" autocomplete="off"/>
@@ -41,6 +72,9 @@ class VueGestionCocktail
 </form>
 
 
+
+$arborenscence 
+</ul>
     <div class="container text-center">
         <div class="row">
    
@@ -70,8 +104,6 @@ END;
                 $res .= "</div>
                   <div class='row'>";
                 $i = 0;
-
-
             } else {
                 $i++;
             }
@@ -166,13 +198,13 @@ END;
     }
 
 
-    public function render(int $selecteur, $arg1 = null): string
+    public function render(int $selecteur, $arg1 = null, $arg2 = null, $arg3 = null): string
     {
         $content = "";
         switch ($selecteur) {
             case 1:
             {
-                $content = $this->htmlListeCocktail($arg1);
+                $content = $this->htmlListeCocktail($arg1, $arg2, $arg3);
                 break;
             }
             case 2:

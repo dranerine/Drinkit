@@ -45,62 +45,118 @@ class ControlerGestionCocktail
     {
         $vue = new VueGestionCocktail($this->container);
 
-        if ($rq->isPost()) { //post la personne a fait une recherche
-            //select pour savoir si la recherche est un cocktail
-            $sql = "SELECT * FROM Recipe where title Like :titre";
-            $stmt = $this->pdo->prepare($sql);
-            $stmt->bindValue(':titre', "${args['search']}%");
-            $stmt->execute();
-            $r = $stmt->fetchAll(\PDO::FETCH_ASSOC);
+        if (isset($_GET['arbo'])) { // la personne navigue dans l'arborescence
+            //arborescence
 
-
-            //select pour avoir l'id de l'aliment et savoir si il est dedans
-            $sql = "SELECT id FROM Ingredient where name Like :name";
-            $stmt = $this->pdo->prepare($sql);
-            $stmt->bindValue(':name', "${args['search']}%"); //on recherche le mot plus la suite avec %
-            $stmt->execute();
-            $res = $stmt->fetchAll(\PDO::FETCH_ASSOC);
-
-
-            $tab = []; //tableau qui contient l'ensemble d'aliments liee a la recherche
-            //possibiliite d'avoir plusieurs resultat
-            foreach ($res as $row) {
-                $tabAlim = $this->avoirListeAliment($row['id']);
-                $tab = array_merge($tab, $tabAlim);
+            // tableau des parent de l'arborescence
+            $parts =[];
+            $tok = strtok($_GET['arbo'], ";");
+            while ($tok !== false) {
+                $parts[] = $tok;
+                $tok = strtok(";");
             }
+            //Methode qui permet d'avoir les enfants du parametre
+            $arbo = $this->avoirArborescence($parts[count($parts)-1]);
 
-            //conversion de la liste d'id d'aliment en liste de recette
-            $tabNomC = $this->avoirNomRecette($tab);
-
-            //concatenation des 2 tableau
-            $tabFinal = array_merge($r, $tabNomC);
-
-            sort($tabFinal); //trie du tableau
+            //liste cocktail du dernier du tableau
+            $tabFinal = $this->avoirListeRecette($parts[count($parts)-1]);
 
 
-            //on enleve les cocktails qui sont en doublon
-            $tabTmp = $tabFinal;
-            $j = 1;
-            foreach ($tabTmp as $col) {
+            $rs->getBody()->write($vue->render(1, $tabFinal, $arbo, $parts));
 
-                for ($i = $j; $i < count($tabTmp); $i++) {
-                    if ($col['id'] == $tabTmp[$i]['id']) { // regarde si doublon
-                        unset($tabFinal[$i]);
-                    }
-                }
-                $j++;
-            }
+        } elseif ($rq->isPost()) { //post la personne a fait une recherche
+
+            //Methode qui liste toutes les cocktail en fonction du parametre
+            $tabFinal = $this->avoirListeRecette($args['search']);
 
 
-            $rs->getBody()->write($vue->render(1, $tabFinal));
+            $rs->getBody()->write($vue->render(1, $tabFinal, null, null));
         } else { // get
-            $sql = 'SELECT * FROM Recipe'; //on select l'ensemle des cocktail
+            $sqlRec = 'SELECT * FROM Recipe'; //on select l'ensemble des cocktails
+
+            $r = $this->avoirArborescence("Aliment");
 
 
-            $rs->getBody()->write($vue->render(1, $this->pdo->query($sql)));
+            $rs->getBody()->write($vue->render(1, $this->pdo->query($sqlRec), $r, array("Aliment")));
         }
         return $rs;
 
+
+    }
+
+    /**
+     * Methode qui permet d'avoir une liste de cocktail en fonction du parametre
+     * que ce soit un nom de cocktail ou bien un nom d'aliment
+     * @param $search
+     * @return array
+     */
+    private function avoirListeRecette($search)
+    {
+        //select pour savoir si la recherche est un cocktail
+        $sql = "SELECT * FROM Recipe where title Like :titre";
+        $stmt = $this->pdo->prepare($sql);
+        $stmt->bindValue(':titre', "$search%");
+        $stmt->execute();
+        $r = $stmt->fetchAll(\PDO::FETCH_ASSOC);
+
+
+        //select pour avoir l'id de l'aliment et savoir si il est dedans
+        $sql = "SELECT id FROM Ingredient where name Like :name";
+        $stmt = $this->pdo->prepare($sql);
+        $stmt->bindValue(':name', "$search%"); //on recherche le mot plus la suite avec %
+        $stmt->execute();
+        $res = $stmt->fetchAll(\PDO::FETCH_ASSOC);
+
+
+        $tab = []; //tableau qui contient l'ensemble d'aliments liee a la recherche
+        //possibiliite d'avoir plusieurs resultat
+        foreach ($res as $row) {
+            $tabAlim = $this->avoirListeAliment($row['id']);
+            $tab = array_merge($tab, $tabAlim);
+        }
+
+        //conversion de la liste d'id d'aliment en liste de recette
+        $tabNomC = $this->avoirNomRecette($tab);
+
+        //concatenation des 2 tableau
+        $tabFinal = array_merge($r, $tabNomC);
+
+        sort($tabFinal); //trie du tableau
+
+
+        //on enleve les cocktails qui sont en doublon
+        $tabTmp = $tabFinal;
+        $j = 1;
+        foreach ($tabTmp as $col) {
+
+            for ($i = $j; $i < count($tabTmp); $i++) {
+                if ($col['id'] == $tabTmp[$i]['id']) { // regarde si doublon
+                    unset($tabFinal[$i]);
+                }
+            }
+            $j++;
+        }
+
+        return $tabFinal;
+    }
+
+    /**
+     * Methode qui permet d'avoir les aliments enfant de l'aliment passe en parametre
+     * @param $parent
+     * @return array|false
+     */
+    private function avoirArborescence($parent)
+    {
+        //arborescence
+
+        //select qui donne le nom de tout les aliements enfant de l'aliment donnees en parametre
+        $sql = "SELECT name FROM Ingredient Inner join IngredientHerarchy on Ingredient.id = IngredientHerarchy.ingredient_id where parent_ingredient =  ( Select id from Ingredient where name = :name )";
+        $stmt = $this->pdo->prepare($sql);
+        $stmt->bindValue(':name', $parent);
+
+        $stmt->execute();
+        $r = $stmt->fetchAll(\PDO::FETCH_ASSOC);
+        return $r;
 
     }
 
@@ -136,6 +192,7 @@ class ControlerGestionCocktail
         }
         return $tab;
     }
+
 
     /**
      * Methode qui permet d'avoir la liste des recettes a partir d'une liste d'id d'aliments
