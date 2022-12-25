@@ -1,15 +1,4 @@
-.box {
-    display: grid;
-    width: 540px;
-    grid-template-columns: 150px 150px 150px;
-    align-items: start;
-    justify-content: space-between;
-    text-align: center;
-}
 
-.box :first-child {
-    align-self: center;
-}
 
 #auto-suggest {
     width: 358px;

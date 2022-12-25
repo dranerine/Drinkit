@@ -38,25 +38,49 @@ class VueGestionCocktail
     <ul class="suggestions">
     
     </ul>
-</form>       
-<div class='box'>
+</form>
+
+
+    <div class="container text-center">
+        <div class="row">
+   
+
 END;
+        $i = 0;// initialisation pour faire les row
         foreach ($listeC as $row) {
             //pour avoir le path de l'image on utilise la methode avoirPathImg
             $pathfichier = $this->avoirPathImg($row['title']);
 
             $res .= <<<END
-        <div onclick="location.href='{$this->container->router->pathFor('DescriCocktail', ['id' => $row['id']])}'">
-                <p>{$row['title']}</p>
-              <br>
-               <img src=$pathfichier width="120px" height="120px"> 
+        <div class="col" onclick="location.href='{$this->container->router->pathFor('DescriCocktail', ['id' => $row['id']])}'" style="padding-top: 25px">
+                        <div class="card" style="width: 14rem;">
+                 <ul class="list-group list-group-flush">
+                    <li class="list-group-item"> <img src="$pathfichier"  class="card-img-top" height="150px" alt="{$row['title']}"></li>
+                    <li class="list-group-item"> <h6 class="card-title">{$row['title']}</h6></li>
+                  </ul>
+
+
+                </div>
+                
+              
         </div>
 
 END;
+            if ($i == 2) {
+                $res .= "</div>
+                  <div class='row'>";
+                $i = 0;
+
+
+            } else {
+                $i++;
+            }
 
         }
 
-        $res .= "</div>";// ajout fin de div pour box
+        $res .= <<<END
+            </div>  
+        END;// ajout fin de div pour box
         return $res;
     }
 
