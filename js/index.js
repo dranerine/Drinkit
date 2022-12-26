@@ -16,7 +16,6 @@ $(document).ready(function () {
                     motsClefs[i] = motsClefs[i].substring(0, 45) + " ...";
                 }
             }
-            console.log(motsClefs);
         }
     });
 });

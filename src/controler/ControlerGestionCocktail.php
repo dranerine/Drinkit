@@ -49,17 +49,17 @@ class ControlerGestionCocktail
             //arborescence
 
             // tableau des parent de l'arborescence
-            $parts =[];
+            $parts = [];
             $tok = strtok($_GET['arbo'], ";");
             while ($tok !== false) {
                 $parts[] = $tok;
                 $tok = strtok(";");
             }
             //Methode qui permet d'avoir les enfants du parametre
-            $arbo = $this->avoirArborescence($parts[count($parts)-1]);
+            $arbo = $this->avoirArborescence($parts[count($parts) - 1]);
 
             //liste cocktail du dernier du tableau
-            $tabFinal = $this->avoirListeRecette($parts[count($parts)-1]);
+            $tabFinal = $this->avoirListeRecette($parts[count($parts) - 1]);
 
 
             $rs->getBody()->write($vue->render(1, $tabFinal, $arbo, $parts));
@@ -263,7 +263,7 @@ class ControlerGestionCocktail
 
         //on regarde si le cocktail est deja dans son panier ou non pour disable ou non le bouton ajout panier
         $val = isset($_SESSION['login']);
-        if ($val==1) { //elle est connectee
+        if ($val == 1) { //elle est connectee
 
 
             //suppr dans la table likes
@@ -273,17 +273,26 @@ class ControlerGestionCocktail
             $stmt->execute();
             $res = $stmt->fetchAll(\PDO::FETCH_ASSOC);
 
-            if($res[0]['like']!=0){
+            if ($res[0]['like'] != 0) {
                 //le cocktail est deja dans le panier
                 $like = true;
             } else {
                 //le cocktail n'est pas dans le panier
-                $like= false;
+                $like = false;
             }
 
 
-
         } else { //cookie
+            $tab = json_decode($_COOKIE['panier'], true); //tab avec les cocktail en cookie
+
+
+            $key= array_search($id, $tab); //on cherche si la cle est dans le tableau
+
+            if($key ==false){
+                $like=false;
+            } else {
+                $like = true;
+            }
         }
 
 
@@ -334,7 +343,7 @@ class ControlerGestionCocktail
 
         // on regarde si la personne est connectee
         $val = isset($_SESSION['login']);
-        if ($val==1) { //elle est connectee
+        if ($val == 1) { //elle est connectee
 
             //ajout dans la table likes
             $sql = 'Insert into Likes (idUser, idrecipe) Values (?,?)';
@@ -345,6 +354,17 @@ class ControlerGestionCocktail
 
         } else {
             //ajout dans un cookie
+
+            if (isset($_COOKIE['panier'])) { //on regarde si il existe deja un panier
+                $tab = json_decode($_COOKIE['panier'], true);
+                array_push($tab, $args['id']);
+                setcookie("panier", json_encode($tab), time() + 3600, "/");
+
+            } else { //on va creer le cookie
+                $tab = array($args['id']);
+                setcookie("panier", json_encode($tab), time() + 3600, "/");
+
+            }
         }
         $rs = $rs->withRedirect($this->container->router->pathFor('ListeCocktail'));
 
@@ -364,7 +384,7 @@ class ControlerGestionCocktail
 
         // on regarde si la personne est connectee
         $val = isset($_SESSION['login']);
-        if ($val==1) { //elle est connectee
+        if ($val == 1) { //elle est connectee
 
             //suppr dans la table likes
             $sql = 'Delete FROM Likes where idrecipe = :recette';
@@ -373,7 +393,15 @@ class ControlerGestionCocktail
             $stmt->execute();
 
         } else {
-            //suppr du
+            //suppr cookie
+
+            $tab = json_decode($_COOKIE['panier'], true); //tab avec les cocktail en cookie
+            $key = array_search($args['id'], $tab); //on cherche la cle du cocktail que l'on veut enlever
+            unset($tab[$key]);
+
+            setcookie("panier", json_encode($tab), time() + 3600, "/");
+
+
         }
         $rs = $rs->withRedirect($this->container->router->pathFor('listeCocktailPanier'));
 
@@ -393,10 +421,10 @@ class ControlerGestionCocktail
 
         // on regarde si la personne est connectee
         $val = isset($_SESSION['login']);
-        if ($val==1) { //elle est connectee
+        if ($val == 1) { //elle est connectee
 
 
-            //suppr dans la table likes
+            //affichage de la recette en fonction de l'id de l'utilisateur
             $sql = 'Select id, title,composition, preparation FROM Recipe Inner join Likes on Recipe.id = Likes.idrecipe where Likes.idUser = :id';
             $stmt = $this->pdo->prepare($sql);
             $stmt->bindParam('id', $_SESSION['login']);
@@ -405,12 +433,34 @@ class ControlerGestionCocktail
 
 
         } else { //cookie
+
+            if(isset($_COOKIE['panier'])){
+                $val = json_decode($_COOKIE['panier'], true);
+
+                $res = array();
+
+                foreach ($val as $row) {
+                    //select les recettes en fonction de l'idrecipe stocker dans le cookie
+                    $sql = 'Select * FROM Recipe where id = :id';
+                    $stmt = $this->pdo->prepare($sql);
+                    $stmt->bindParam('id', $row);
+                    $stmt->execute();
+                    $r = $stmt->fetchAll();
+
+                    $res = array_merge($res, $r);
+                }
+            } else {
+                $res= [];
+            }
+
+
+
         }
 
         $vue = new VueGestionCocktail($this->container);
         $rs->getBody()->write($vue->render(3, $res));
 
-        return   $rs;
+        return $rs;
 
     }
 }
