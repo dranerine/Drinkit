@@ -99,22 +99,22 @@ class ControlerGestionCompte
             if ($this->loginValide(filter_var($args['login'], FILTER_SANITIZE_STRING)) == true) {
 
                 //ajout dans la bdd
-                $stmt = $this->pdo->prepare("Insert into User (idUser, nom, prenom, mail, numtel, mdp) Values (?,?,?,?,?,?)");
+                $stmt = $this->pdo->prepare("Insert into User (idUser, nom, prenom, mail, numtel, mdp) Values (:id, :nom, :prenom, :mail, :numtel, :mdp)");
                 //insertion des donnees en regardant si il n'y a pas d'injection de code
                 $id = filter_var($args['login'], FILTER_SANITIZE_STRING);
-                $stmt->bindParam(1, $id);
+                $stmt->bindParam('id', $id);
                 $nom = filter_var($args['nom'], FILTER_SANITIZE_STRING);
-                $stmt->bindParam(2, $nom);
+                $stmt->bindParam('nom', $nom);
                 $prenom = filter_var($args['prenom'], FILTER_SANITIZE_STRING);
-                $stmt->bindParam(3, $prenom);
+                $stmt->bindParam('prenom', $prenom);
                 $mail = filter_var($args['email'], FILTER_SANITIZE_STRING);
-                $stmt->bindParam(4, $mail);
+                $stmt->bindParam('mail', $mail);
                 $numtel = str_replace(" ", "", filter_var($args['numtel'], FILTER_SANITIZE_NUMBER_INT)); //on enleve les espaces
-                $stmt->bindParam(5, $numtel);
+                $stmt->bindParam('numtel', $numtel);
                 $mdp = password_hash(filter_var($args['psw'], FILTER_SANITIZE_STRING), PASSWORD_DEFAULT);
-                $stmt->bindParam(6, $mdp);
+                $stmt->bindParam('mdp', $mdp);
 
-                $stmt->execute();
+                $result = $stmt->fetchAll();
 
                 //on ouvre une session
                 session_start();
