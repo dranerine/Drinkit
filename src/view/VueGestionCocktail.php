@@ -118,9 +118,10 @@ END;
     /**
      * Methode qui permet d'afficher la description d'un cocktail donne en parametre
      * @param $cocktail
+     * @param $like true si il est dans le panier, sinon false
      * @return string
      */
-    private function htmlDescriptionCocktail($cocktail): string
+    private function htmlDescriptionCocktail($cocktail, $like): string
     {
         //conversion de binaire en string
         $binaries = explode(' ', $cocktail['composition']);
@@ -150,6 +151,19 @@ END;
         //pour avoir le path de l'image on utilise la methode avoirPathImg
         $pathfichier = $this->avoirPathImg($cocktail['title']);
 
+        $panier="";
+        if($like==true){
+            //le cocktail est dans le panier
+            $panier="<strong>élément déjà dans le panier</strong>";
+        } else {
+            //n'est pas dans le panier on peut avoir le boutton pour l'ajoute
+            $panier=<<<END
+               <a href="{$this->container->router->pathFor('ajoutPanier', ['id'=> $cocktail['id']])}" class="btn btn-primary">Ajouter au panier</a>
+
+END;
+
+        }
+
 
         $res = <<<END
         <div>
@@ -163,7 +177,7 @@ END;
                 </ul>
               <br>
                <img src=$pathfichier width="120px" height="120px"> 
-               <a href="{$this->container->router->pathFor('ajoutPanier', ['id'=> $cocktail['id']])}" class="btn btn-primary">Ajouter au panier</a>
+               $panier
         </div>
 END;
 
@@ -248,7 +262,7 @@ END;
             }
             case 2:
             {
-                $content = $this->htmlDescriptionCocktail($arg1);
+                $content = $this->htmlDescriptionCocktail($arg1, $arg2);
                 break;
             }
 

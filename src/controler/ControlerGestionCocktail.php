@@ -261,8 +261,34 @@ class ControlerGestionCocktail
         //ajout des aliments dens result
         $result['indexA'] = $tab;
 
+        //on regarde si le cocktail est deja dans son panier ou non pour disable ou non le bouton ajout panier
+        $val = isset($_SESSION['login']);
+        if ($val==1) { //elle est connectee
+
+
+            //suppr dans la table likes
+            $sql = 'Select count(idUser) as like FROM Likes where idrecipe = :id';
+            $stmt = $this->pdo->prepare($sql);
+            $stmt->bindParam('id', $id);
+            $stmt->execute();
+            $res = $stmt->fetchAll(\PDO::FETCH_ASSOC);
+
+            if($res[0]['like']!=0){
+                //le cocktail est deja dans le panier
+                $like = true;
+            } else {
+                //le cocktail n'est pas dans le panier
+                $like= false;
+            }
+
+
+
+        } else { //cookie
+        }
+
+
         $vue = new VueGestionCocktail($this->container);
-        $rs->getBody()->write($vue->render(2, $result));
+        $rs->getBody()->write($vue->render(2, $result, $like));
         return $rs;
     }
 
