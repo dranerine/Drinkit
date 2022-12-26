@@ -1,9 +1,8 @@
-console.log("ouiui");
 var motsClefs = [];
 $(document).ready(function () {
     $.ajax({
         //On indique le fichier ou aller consulter
-        url: "http://localhost/Fac/drinkit/index.php/ListeTout",
+        url: "https://web-l3.poslovitch.fr/ListeTout",
         //Le type de l'envoi (POST ou GET)
         type: "GET",
         //On indique que le résultat sera un tableau JSON
