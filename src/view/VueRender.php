@@ -92,7 +92,7 @@ END;
       <ul class="navbar-nav me-auto mb-2 mb-lg-0">
        $compte
         <li class="nav-item">
-          <a class="nav-link" href="#">Panier</a>
+          <a class="nav-link" href="{$this->container->router->pathFor("listeCocktailPanier")}">Panier</a>
         </li>
       </ul>
       

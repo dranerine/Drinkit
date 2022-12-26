@@ -29,37 +29,36 @@ class VueGestionCocktail
      * @param $listeC
      * @return string
      */
-    private function htmlListeCocktail($listeC, $arbo= null, $parent= null): string
+    private function htmlListeCocktail($listeC, $arbo = null, $parent = null): string
     {
 
 
-        $arborenscence="";
-        if($arbo==null && $parent==null){ //si ils sont null la personne fait une recherche avec la barre
+        $arborenscence = "";
+        if ($arbo == null && $parent == null) { //si ils sont null la personne fait une recherche avec la barre
 
         } else {
 
-            $affichArbo=""; //string qui affiche les parents de l'arborescence
-            $parentMemoire=""; //string qui ira dans le passages de variable
-            foreach ($parent as $row){
-                $affichArbo.=<<<END
+            $affichArbo = ""; //string qui affiche les parents de l'arborescence
+            $parentMemoire = ""; //string qui ira dans le passages de variable
+            foreach ($parent as $row) {
+                $affichArbo .= <<<END
 <a href="{$this->container->router->pathFor("ListeCocktail")}?arbo=$parentMemoire$row">$row</a> > 
 END;
-                $parentMemoire.="$row;";
+                $parentMemoire .= "$row;";
             }
 
-            $arborenscence.=<<<END
+            $arborenscence .= <<<END
                 <p>$affichArbo </p>
                 <ul style="list-style-type: '>'";>
                END;
-            foreach ($arbo as $row){
-                $arborenscence.=<<<END
+            foreach ($arbo as $row) {
+                $arborenscence .= <<<END
                 <li>  <a href="{$this->container->router->pathFor("ListeCocktail")}?arbo=$parentMemoire${row['name']}">${row['name']}</a></li>
             END;
 
             }
-            $arborenscence.="</ul>";
+            $arborenscence .= "</ul>";
         }
-
 
 
         //form pour la barre de recherche
@@ -164,6 +163,7 @@ END;
                 </ul>
               <br>
                <img src=$pathfichier width="120px" height="120px"> 
+               <a href="{$this->container->router->pathFor('ajoutPanier', ['id'=> $cocktail['id']])}" class="btn btn-primary">Ajouter au panier</a>
         </div>
 END;
 
@@ -199,17 +199,40 @@ END;
 
     /**
      * Methode qui permet d'avoir l'affichage de la liste des cocktail qui sont dans le panier
-     * @param string $listeC
+     * @param $listeC
      * @return string
      */
-    private function htmlListeCocktailPanier(){
+    private function htmlListeCocktailPanier($listeC) : string
+    {
 
-        $res= <<<END
+        $res = "";
+        if(empty($listeC)){
+           $res.="<br><br><h5><strong>Le panier est vide</strong></h5>";
+        }
+        foreach ($listeC as $row) {
+            //pour avoir le path de l'image on utilise la methode avoirPathImg
+            $pathfichier = $this->avoirPathImg($row['title']);
+
+            $res .= <<<END
+        <div class="col" onclick="location.href='{$this->container->router->pathFor('DescriCocktail', ['id' => $row['id']])}'" style="padding-top: 25px">
+              <div class="card" style="width: 14rem;">
+                 <ul class="list-group list-group-flush">
+                    <li class="list-group-item"> <img src="$pathfichier"  class="card-img-top" height="150px" alt="{$row['title']}"></li>
+                    <li class="list-group-item"> <h6 class="card-title">{$row['title']}</h6></li>
+                  </ul>
+                    <a href="{$this->container->router->pathFor('suppressionPanier', ['id'=> $row['id']])}" class="btn btn-primary">Supprimer du panier</a>
+              </div>
+        </div>
+        END;
+
+        }
 
 
+        return <<<END
+<h4> Panier de l'utilisateur : </h4>
+$res
 END;
 
-        return $res;
 
     }
 
@@ -231,7 +254,7 @@ END;
 
             case 3:
             {
-                $content = $this->htmlListeCocktailPanier();
+                $content = $this->htmlListeCocktailPanier($arg1);
                 break;
             }
 

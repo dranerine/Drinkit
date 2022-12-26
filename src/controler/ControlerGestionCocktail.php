@@ -305,6 +305,21 @@ class ControlerGestionCocktail
      */
     public function ajoutCocktailPanier(Request $rq, Response $rs, array $args): Response
     {
+
+        // on regarde si la personne est connectee
+        $val = isset($_SESSION['login']);
+        if ($val==1) { //elle est connectee
+
+            //ajout dans la table likes
+            $sql = 'Insert into Likes (idUser, idrecipe) Values (?,?)';
+            $stmt = $this->pdo->prepare($sql);
+            $stmt->bindParam(1, $_SESSION['login']);
+            $stmt->bindParam(2, $args['id']);
+            $stmt->execute();
+
+        } else {
+            //ajout dans un cookie
+        }
         $rs = $rs->withRedirect($this->container->router->pathFor('ListeCocktail'));
 
         return $rs;
@@ -320,7 +335,21 @@ class ControlerGestionCocktail
      */
     public function supprCocktailPanier(Request $rq, Response $rs, array $args): Response
     {
-        $rs = $rs->withRedirect($this->container->router->pathFor('ListeCocktail'));
+
+        // on regarde si la personne est connectee
+        $val = isset($_SESSION['login']);
+        if ($val==1) { //elle est connectee
+
+            //suppr dans la table likes
+            $sql = 'Delete FROM Likes where idrecipe = :recette';
+            $stmt = $this->pdo->prepare($sql);
+            $stmt->bindParam('recette', $args['id']);
+            $stmt->execute();
+
+        } else {
+            //suppr du
+        }
+        $rs = $rs->withRedirect($this->container->router->pathFor('listeCocktailPanier'));
 
         return $rs;
 
@@ -336,9 +365,26 @@ class ControlerGestionCocktail
     public function affichageCocktailPanier(Request $rq, Response $rs, array $args): Response
     {
 
-        $vue = new VueGestionCocktail($this->container);
+        // on regarde si la personne est connectee
+        $val = isset($_SESSION['login']);
+        if ($val==1) { //elle est connectee
 
-        return   $rs->getBody()->write($vue->render(3));
+
+            //suppr dans la table likes
+            $sql = 'Select id, title,composition, preparation FROM Recipe Inner join Likes on Recipe.id = Likes.idrecipe where Likes.idUser = :id';
+            $stmt = $this->pdo->prepare($sql);
+            $stmt->bindParam('id', $_SESSION['login']);
+            $stmt->execute();
+            $res = $stmt->fetchAll(\PDO::FETCH_ASSOC);
+
+
+        } else { //cookie
+        }
+
+        $vue = new VueGestionCocktail($this->container);
+        $rs->getBody()->write($vue->render(3, $res));
+
+        return   $rs;
 
     }
 }

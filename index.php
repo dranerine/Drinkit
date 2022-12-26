@@ -113,7 +113,7 @@ $app->get('/ListeTout[/]', function (Request $rq, Response $rs, array $args) use
 /**
  * Ajout d'un cocktail dans le panier de l'utilisateur
  */
-$app->get('/ajoutPanier[/]', function (Request $rq, Response $rs, array $args) use ($container): Response {
+$app->get('/ajoutPanier/{id}[/]', function (Request $rq, Response $rs, array $args) use ($container): Response {
     $controleur = new ControlerGestionCocktail($container);
     return $controleur->ajoutCocktailPanier($rq, $rs, $args);
 })->setName('ajoutPanier');
@@ -121,7 +121,7 @@ $app->get('/ajoutPanier[/]', function (Request $rq, Response $rs, array $args) u
 /**
  * suppression d'un cocktail dans le panier de l'utilisateur
  */
-$app->get('/supprPanier[/]', function (Request $rq, Response $rs, array $args) use ($container): Response {
+$app->get('/supprPanier/{id}[/]', function (Request $rq, Response $rs, array $args) use ($container): Response {
     $controleur = new ControlerGestionCocktail($container);
     return $controleur->supprCocktailPanier($rq, $rs, $args);
 })->setName('suppressionPanier');
