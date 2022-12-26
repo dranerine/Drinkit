@@ -293,4 +293,52 @@ class ControlerGestionCocktail
         $rs->getBody()->write(json_encode($tab));
         return $rs;
     }
+
+    /**
+     * Methode qui ajoute un cocktail dans le panier de l'utilisateur
+     * Si l'utilisateur est connecte le panier sera enregistrer dans la table Likes
+     * sinon il sera enregistrer sous forme d'un cookie
+     * @param Request $rq
+     * @param Response $rs
+     * @param array $args
+     * @return Response
+     */
+    public function ajoutCocktailPanier(Request $rq, Response $rs, array $args): Response
+    {
+        $rs = $rs->withRedirect($this->container->router->pathFor('ListeCocktail'));
+
+        return $rs;
+
+    }
+
+    /**
+     * Methode qui supprime le cocktail en paramettre, de la bdd ou du cookie
+     * @param Request $rq
+     * @param Response $rs
+     * @param array $args
+     * @return Response
+     */
+    public function supprCocktailPanier(Request $rq, Response $rs, array $args): Response
+    {
+        $rs = $rs->withRedirect($this->container->router->pathFor('ListeCocktail'));
+
+        return $rs;
+
+    }
+
+    /**
+     * Methode qui affiche tout le panier de l'utilisateur
+     * @param Request $rq
+     * @param Response $rs
+     * @param array $args
+     * @return Response
+     */
+    public function affichageCocktailPanier(Request $rq, Response $rs, array $args): Response
+    {
+
+        $vue = new VueGestionCocktail($this->container);
+
+        return   $rs->getBody()->write($vue->render(3));
+
+    }
 }

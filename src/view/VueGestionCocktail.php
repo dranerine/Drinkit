@@ -197,6 +197,22 @@ END;
         return $pathfichier;
     }
 
+    /**
+     * Methode qui permet d'avoir l'affichage de la liste des cocktail qui sont dans le panier
+     * @param string $listeC
+     * @return string
+     */
+    private function htmlListeCocktailPanier(){
+
+        $res= <<<END
+
+
+END;
+
+        return $res;
+
+    }
+
 
     public function render(int $selecteur, $arg1 = null, $arg2 = null, $arg3 = null): string
     {
@@ -210,6 +226,12 @@ END;
             case 2:
             {
                 $content = $this->htmlDescriptionCocktail($arg1);
+                break;
+            }
+
+            case 3:
+            {
+                $content = $this->htmlListeCocktailPanier();
                 break;
             }
 

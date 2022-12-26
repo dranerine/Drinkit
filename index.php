@@ -110,6 +110,31 @@ $app->get('/ListeTout[/]', function (Request $rq, Response $rs, array $args) use
 
 
 
+/**
+ * Ajout d'un cocktail dans le panier de l'utilisateur
+ */
+$app->get('/ajoutPanier[/]', function (Request $rq, Response $rs, array $args) use ($container): Response {
+    $controleur = new ControlerGestionCocktail($container);
+    return $controleur->ajoutCocktailPanier($rq, $rs, $args);
+})->setName('ajoutPanier');
+
+/**
+ * suppression d'un cocktail dans le panier de l'utilisateur
+ */
+$app->get('/supprPanier[/]', function (Request $rq, Response $rs, array $args) use ($container): Response {
+    $controleur = new ControlerGestionCocktail($container);
+    return $controleur->supprCocktailPanier($rq, $rs, $args);
+})->setName('suppressionPanier');
+
+
+/**
+ * Affichage du panier de l'utilisateur
+ */
+$app->get('/AffichePanier[/]', function (Request $rq, Response $rs, array $args) use ($container): Response {
+    $controleur = new ControlerGestionCocktail($container);
+    return $controleur->affichageCocktailPanier($rq, $rs, $args);
+})->setName('listeCocktailPanier');
+
 # On lance l'app
 session_start();
 $app->run();
