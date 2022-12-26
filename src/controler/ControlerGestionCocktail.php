@@ -283,16 +283,24 @@ class ControlerGestionCocktail
 
 
         } else { //cookie
-            $tab = json_decode($_COOKIE['panier'], true); //tab avec les cocktail en cookie
+
+            if(isset($_COOKIE['panier'])){ //cookie exite?
+                $tab = json_decode($_COOKIE['panier'], true); //tab avec les cocktail en cookie
 
 
-            $key= array_search($id, $tab); //on cherche si la cle est dans le tableau
 
-            if($key ==false){
-                $like=false;
+
+                $key= array_search($id, $tab); //on cherche si la cle est dans le tableau
+
+                if($key ==false){
+                    $like=false;
+                } else {
+                    $like = true;
+                }
             } else {
-                $like = true;
+                $like=false;
             }
+
         }
 
 
